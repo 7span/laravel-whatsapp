@@ -16,7 +16,7 @@ All notable changes to `sevenspan/laravel-whatsapp` will be documented in this f
 - Strict types, parameter types and return types on all classes.
 - The service provider binds `WhatsAppInterface` as a singleton in `register()`. `app('WhatsApp')` still works.
 - The facade accessor is now `protected` and has `@method` hints for IDE autocomplete.
-- `CustomException` and `InvalidArgumentException` call the parent constructor and are now logged by Laravel. `InvalidArgumentException` uses the HTTP status from Meta as its code.
+- `CustomException` and `InvalidArgumentException` are now logged by Laravel (the empty `report()` method is removed). `InvalidArgumentException` uses the HTTP status from Meta as its code.
 
 ### Removed
 - Support for PHP 7.x / 8.0 - 8.3 and Laravel versions before 13.
