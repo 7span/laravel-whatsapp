@@ -242,20 +242,26 @@ WhatsApp supports various template types:
 
 ## Error Handling
 
+Both methods throw an exception when something goes wrong:
+
+| Exception | When |
+|---|---|
+| `SevenSpan\WhatsApp\Exceptions\CustomException` | The access token, phone number ID or business account ID is missing |
+| `SevenSpan\WhatsApp\Exceptions\InvalidArgumentException` | Meta returns an error (for example an invalid token or an unknown template). The exception code is the HTTP status |
+
 ```php
+use SevenSpan\WhatsApp\Exceptions\CustomException;
+use SevenSpan\WhatsApp\Exceptions\InvalidArgumentException;
+
 try {
     $response = WhatsApp::sendTemplateMessage(/* parameters */);
-    
-    if (isset($response['error'])) {
-        // Handle API error
-        $errorMessage = $response['error']['message'] ?? 'Unknown error';
-        $errorCode = $response['error']['code'] ?? null;
-        
-        // Log the error
-        \Log::error("WhatsApp API Error: {$errorMessage} (Code: {$errorCode})");
-    }
-} catch (\Exception $e) {
-    // Handle exceptions
-    \Log::error("WhatsApp Exception: " . $e->getMessage());
+} catch (InvalidArgumentException $e) {
+    // Meta rejected the request
+    \Log::error("WhatsApp API Error: {$e->getMessage()} (HTTP {$e->getCode()})");
+} catch (CustomException $e) {
+    // Missing configuration
+    \Log::error("WhatsApp config error: {$e->getMessage()}");
 }
 ```
+
+If you don't catch them, Laravel returns `{"message": "..."}` as JSON with the same status code.

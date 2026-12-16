@@ -6,9 +6,8 @@ Let's get you started with Laravel WhatsApp! This guide will walk you through th
 
 Before you begin, make sure you have:
 
-- PHP version requirements:
-  - Minimum: 7.2.5
-  - Supported: 7.2.5, 8.0.x, 8.1.x, 8.2.x
+- PHP 8.4 or newer
+- Laravel 13
 - A Meta Business Account
 - WhatsApp Business API access
 - Pre-approved WhatsApp message templates
@@ -20,3 +19,7 @@ Add the package to your Laravel project using Composer:
 ```bash
 composer require sevenspan/laravel-whatsapp
 ```
+
+## Upgrading from v1
+
+v2 needs PHP 8.4+ and Laravel 13. If you published the old config file, rename `config/whatsApp.php` to `config/whatsapp.php`. See the [CHANGELOG](https://github.com/7span/laravel-whatsapp/blob/master/CHANGELOG.md) for the full list of changes.

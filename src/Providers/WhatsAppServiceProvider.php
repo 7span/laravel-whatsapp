@@ -4,39 +4,26 @@ declare(strict_types=1);
 
 namespace SevenSpan\WhatsApp\Providers;
 
-use SevenSpan\WhatsApp\WhatsApp;
 use Illuminate\Support\ServiceProvider;
-use SevenSpan\WhatsApp\Exceptions\InvalidConfig;
+use SevenSpan\WhatsApp\WhatsApp;
+use SevenSpan\WhatsApp\WhatsAppInterface;
 
 class WhatsAppServiceProvider extends ServiceProvider
 {
-    public function boot(): void
-    {
-
-        if ($this->app->runningInConsole()) {
-            $this->publishes([
-                __DIR__ . '/../../config/whatsApp.php' => config_path('whatsApp.php'),
-            ], 'config');
-        }
-
-        $this->app->bind('WhatsApp', function () {
-            $this->ensureConfigValuesAreSet();
-            return new WhatsApp();
-        });
-    }
-
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__ . '/../../config/whatsApp.php', 'whatsApp');
+        $this->mergeConfigFrom(__DIR__ . '/../../config/whatsapp.php', 'whatsapp');
+
+        $this->app->singleton(WhatsAppInterface::class, WhatsApp::class);
+        $this->app->alias(WhatsAppInterface::class, 'WhatsApp');
     }
 
-    protected function ensureConfigValuesAreSet(): void
+    public function boot(): void
     {
-        $mandatoryAttributes = config('whatsApp');
-        foreach ($mandatoryAttributes as $key => $value) {
-            if (empty($key)) {
-                throw InvalidConfig::couldNotFindConfig($key);
-            }
+        if ($this->app->runningInConsole()) {
+            $this->publishes([
+                __DIR__ . '/../../config/whatsapp.php' => config_path('whatsapp.php'),
+            ], ['whatsapp-config', 'config']);
         }
     }
 }
