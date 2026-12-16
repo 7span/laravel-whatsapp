@@ -30,7 +30,7 @@ return [
     | The WhatsApp Business account access token.
     |
     */
-    'access_token' => env('ACCESS_TOKEN', ''),
+    'access_token' => env('WHATSAPP_ACCESS_TOKEN', ''),
 
     /*
     |--------------------------------------------------------------------------
@@ -38,10 +38,10 @@ return [
     |--------------------------------------------------------------------------
     |
     | Splits a message string into template parameters.
-    | Example: with SEPARATOR=, the message 'Hello,123' becomes 2 parameters.
+    | Example: with WHATSAPP_SEPARATOR=, the message 'Hello,123' becomes 2 parameters.
     |
     */
-    'separator' => env('SEPARATOR', '~'),
+    'separator' => env('WHATSAPP_SEPARATOR', '~'),
 
     /*
     |--------------------------------------------------------------------------
@@ -52,6 +52,6 @@ return [
     | Get it with WhatsApp::getPhoneNumbers().
     |
     */
-    'from_phone_number_id' => env('FROM_PHONE_NUMBER_ID', ''),
+    'from_phone_number_id' => env('WHATSAPP_FROM_PHONE_NUMBER_ID', ''),
 
 ];

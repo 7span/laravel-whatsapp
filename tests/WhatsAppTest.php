@@ -13,30 +13,20 @@ it('merges the config under the lowercase whatsapp key with v27.0', function () 
         ->and(config('whatsApp'))->toBeNull();
 });
 
-it('reads the same env names as v1', function () {
-    putenv('ACCESS_TOKEN=v1-token');
-    putenv('FROM_PHONE_NUMBER_ID=v1-phone');
-    putenv('SEPARATOR=,');
-
-    $config = require __DIR__ . '/../config/whatsapp.php';
-
-    putenv('ACCESS_TOKEN');
-    putenv('FROM_PHONE_NUMBER_ID');
-    putenv('SEPARATOR');
-
-    expect($config['access_token'])->toBe('v1-token')
-        ->and($config['from_phone_number_id'])->toBe('v1-phone')
-        ->and($config['separator'])->toBe(',');
-});
-
-it('ignores WHATSAPP_ prefixed names for the token', function () {
+it('reads the WHATSAPP_ prefixed env names', function () {
     putenv('WHATSAPP_ACCESS_TOKEN=prefixed-token');
+    putenv('WHATSAPP_FROM_PHONE_NUMBER_ID=prefixed-phone');
+    putenv('WHATSAPP_SEPARATOR=|');
 
     $config = require __DIR__ . '/../config/whatsapp.php';
 
     putenv('WHATSAPP_ACCESS_TOKEN');
+    putenv('WHATSAPP_FROM_PHONE_NUMBER_ID');
+    putenv('WHATSAPP_SEPARATOR');
 
-    expect($config['access_token'])->toBe('');
+    expect($config['access_token'])->toBe('prefixed-token')
+        ->and($config['from_phone_number_id'])->toBe('prefixed-phone')
+        ->and($config['separator'])->toBe('|');
 });
 
 it('publishes the config with the old v1 tag and the new tag', function () {

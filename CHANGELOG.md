@@ -8,6 +8,7 @@ All notable changes to `sevenspan/laravel-whatsapp` will be documented in this f
 - Requires PHP 8.4+ and Laravel 13.
 - Default Graph API version is now `v27.0`. `v14.0` expired on 17 Sep 2024.
 - Config file renamed from `whatsApp.php` to `whatsapp.php`. The config key is now `whatsapp`, so `config('whatsapp.access_token')` works.
+- Env names renamed: `ACCESS_TOKEN` → `WHATSAPP_ACCESS_TOKEN`, `FROM_PHONE_NUMBER_ID` → `WHATSAPP_FROM_PHONE_NUMBER_ID`, `SEPARATOR` → `WHATSAPP_SEPARATOR`.
 - New publish tag `whatsapp-config`. The old `config` tag still works.
 - `sendTemplateMessage()` now throws `InvalidArgumentException` when Meta returns an error. Before, it returned the error array.
 - `getPhoneNumbers()` sends the access token in the `Authorization` header instead of the URL.

@@ -22,9 +22,9 @@ Add these keys to your `.env` file to configure the WhatsApp Cloud API integrati
 # WhatsApp Cloud API Configuration
 WHATSAPP_API_URI=https://graph.facebook.com/v27.0/
 WHATSAPP_BUSINESS_ACCOUNT_ID=your_business_account_id
-ACCESS_TOKEN=your_access_token
-FROM_PHONE_NUMBER_ID=your_phone_number_id
-SEPARATOR=~
+WHATSAPP_ACCESS_TOKEN=your_access_token
+WHATSAPP_FROM_PHONE_NUMBER_ID=your_phone_number_id
+WHATSAPP_SEPARATOR=~
 ```
 
 ## Configuration Options
@@ -57,7 +57,7 @@ All options below can be modified in the `config/whatsapp.php` file.
 ### `access_token`
 
 ```php
-'access_token' => env('ACCESS_TOKEN', ''),
+'access_token' => env('WHATSAPP_ACCESS_TOKEN', ''),
 ```
 
 - **Description**: Access token for authenticating API requests. The package sends it in the `Authorization: Bearer` header.
@@ -69,7 +69,7 @@ All options below can be modified in the `config/whatsapp.php` file.
 ### `from_phone_number_id`
 
 ```php
-'from_phone_number_id' => env('FROM_PHONE_NUMBER_ID', ''),
+'from_phone_number_id' => env('WHATSAPP_FROM_PHONE_NUMBER_ID', ''),
 ```
 
 - **Description**: The ID of your registered WhatsApp Business phone number (not the phone number itself).
@@ -81,7 +81,7 @@ All options below can be modified in the `config/whatsapp.php` file.
 ### `separator`
 
 ```php
-'separator' => env('SEPARATOR', '~'),
+'separator' => env('WHATSAPP_SEPARATOR', '~'),
 ```
 
 - **Description**: Character used to separate dynamic values in message templates.

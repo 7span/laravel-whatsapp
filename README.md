@@ -58,7 +58,7 @@ return [
     | The WhatsApp Business account access token.
     |
     */
-    'access_token' => env('ACCESS_TOKEN', ''),
+    'access_token' => env('WHATSAPP_ACCESS_TOKEN', ''),
 
     /*
     |--------------------------------------------------------------------------
@@ -66,10 +66,10 @@ return [
     |--------------------------------------------------------------------------
     |
     | Splits a message string into template parameters.
-    | Example: with SEPARATOR=, the message 'Hello,123' becomes 2 parameters.
+    | Example: with WHATSAPP_SEPARATOR=, the message 'Hello,123' becomes 2 parameters.
     |
     */
-    'separator' => env('SEPARATOR', '~'),
+    'separator' => env('WHATSAPP_SEPARATOR', '~'),
 
     /*
     |--------------------------------------------------------------------------
@@ -80,7 +80,7 @@ return [
     | Get it with WhatsApp::getPhoneNumbers().
     |
     */
-    'from_phone_number_id' => env('FROM_PHONE_NUMBER_ID', ''),
+    'from_phone_number_id' => env('WHATSAPP_FROM_PHONE_NUMBER_ID', ''),
 
 ];
 ```
@@ -90,18 +90,18 @@ Add these keys to your `.env` file:
 ```env
 WHATSAPP_API_URI=https://graph.facebook.com/v27.0/
 WHATSAPP_BUSINESS_ACCOUNT_ID=your_waba_id
-ACCESS_TOKEN=your_access_token
-FROM_PHONE_NUMBER_ID=your_phone_number_id
-SEPARATOR=~
+WHATSAPP_ACCESS_TOKEN=your_access_token
+WHATSAPP_FROM_PHONE_NUMBER_ID=your_phone_number_id
+WHATSAPP_SEPARATOR=~
 ```
 
 | Key | Meaning |
 |---|---|
 | `WHATSAPP_API_URI` | Meta Graph API base URL, including the version |
 | `WHATSAPP_BUSINESS_ACCOUNT_ID` | Your WhatsApp Business Account ID (WABA ID) |
-| `ACCESS_TOKEN` | Your Meta access token |
-| `FROM_PHONE_NUMBER_ID` | The **ID** of the number that sends messages (not the phone number itself) |
-| `SEPARATOR` | Splits a message string into template values |
+| `WHATSAPP_ACCESS_TOKEN` | Your Meta access token |
+| `WHATSAPP_FROM_PHONE_NUMBER_ID` | The **ID** of the number that sends messages (not the phone number itself) |
+| `WHATSAPP_SEPARATOR` | Splits a message string into template values |
 
 To create an access token, see the [Meta Cloud API get started guide](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started) (temporary test token). For a long-lived token for production, see the [Meta access tokens guide](https://developers.facebook.com/documentation/business-messaging/whatsapp/access-tokens) (system user token).
 
@@ -109,7 +109,7 @@ To create an access token, see the [Meta Cloud API get started guide](https://de
 
 ### Get your phone numbers
 
-Use this once to find your `FROM_PHONE_NUMBER_ID`.
+Use this once to find your `WHATSAPP_FROM_PHONE_NUMBER_ID`.
 
 ```php
 use SevenSpan\WhatsApp\Facades\WhatsApp;
@@ -142,7 +142,7 @@ array:2 [
 ]
 ```
 
-Copy `data[0].id` into `FROM_PHONE_NUMBER_ID`.
+Copy `data[0].id` into `WHATSAPP_FROM_PHONE_NUMBER_ID`.
 
 > **Note:** If you have more than one WhatsApp Business Account, pass its ID to `getPhoneNumbers()` each time. If you only have one, set `WHATSAPP_BUSINESS_ACCOUNT_ID` in your `.env` file and call `getPhoneNumbers()` without arguments.
 
@@ -158,8 +158,8 @@ WhatsApp::sendTemplateMessage(
     string $to,                     // receiver number with country code, e.g. "919111111111"
     string $templateName,           // e.g. "hello_world"
     string $languageCode,           // e.g. "en_US"
-    string $accessToken = '',       // empty: uses ACCESS_TOKEN
-    string $fromPhoneNumberId = '', // empty: uses FROM_PHONE_NUMBER_ID
+    string $accessToken = '',       // empty: uses WHATSAPP_ACCESS_TOKEN
+    string $fromPhoneNumberId = '', // empty: uses WHATSAPP_FROM_PHONE_NUMBER_ID
     array $components = [],         // advanced: Meta template components
     string $messages = '',          // simple: text values split by the separator
 ): array;
@@ -173,8 +173,8 @@ use SevenSpan\WhatsApp\Facades\WhatsApp;
 $to = '919111111111';                  // Required. Receiver number with country code, no "+".
 $templateName = 'hello_world';         // Required. Name of your approved template.
 $languageCode = 'en_US';               // Required. Language code of your template.
-$accessToken = '';                     // Optional. Empty uses ACCESS_TOKEN.
-$fromPhoneNumberId = '123456789012345'; // Optional. Sender ID from getPhoneNumbers(). Empty uses FROM_PHONE_NUMBER_ID.
+$accessToken = '';                     // Optional. Empty uses WHATSAPP_ACCESS_TOKEN.
+$fromPhoneNumberId = '123456789012345'; // Optional. Sender ID from getPhoneNumbers(). Empty uses WHATSAPP_FROM_PHONE_NUMBER_ID.
 
 // Simple templates: put the values in order, split by the separator (default "~").
 $messages = 'test~message';
@@ -249,7 +249,7 @@ $response = WhatsApp::sendTemplateMessage('919111111111', 'promo_image', 'en_US'
 
 #### Send from 2 or more numbers
 
-Get each sender's ID with `getPhoneNumbers()`, then pass it as `$fromPhoneNumberId` (5th argument). If you leave it empty, the package uses `FROM_PHONE_NUMBER_ID`.
+Get each sender's ID with `getPhoneNumbers()`, then pass it as `$fromPhoneNumberId` (5th argument). If you leave it empty, the package uses `WHATSAPP_FROM_PHONE_NUMBER_ID`.
 
 ```php
 // Sender 1: the default number from .env
@@ -302,6 +302,7 @@ If you don't catch them, Laravel returns `{"message": "..."}` as JSON with the s
 | PHP 7.2 – 8.2, any Laravel | PHP 8.4+, Laravel 13 |
 | Graph API `v14.0` | Graph API `v27.0` |
 | `config/whatsApp.php`, `config('whatsApp.x')` | `config/whatsapp.php`, `config('whatsapp.x')` |
+| `ACCESS_TOKEN`, `FROM_PHONE_NUMBER_ID`, `SEPARATOR` | `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_FROM_PHONE_NUMBER_ID`, `WHATSAPP_SEPARATOR` |
 | `--tag="config"` | `--tag="whatsapp-config"` (old tag still works) |
 | `sendTemplateMessage()` returned Meta's error array | Throws `InvalidArgumentException` |
 | Named argument `WhatsAppBusinessAccountId:` | `whatsAppBusinessAccountId:` |
