@@ -12,8 +12,15 @@ use SevenSpan\WhatsApp\Exceptions\InvalidArgumentException;
 
 class WhatsApp implements WhatsAppInterface
 {
-    public function sendTemplateMessage(string $to, string $templateName, string $languageCode, string $accessToken = '', string $fromPhoneNumberId = '', array $components = [], string $messages = ''): array
-    {
+    public function sendTemplateMessage(
+        string $to,
+        string $templateName,
+        string $languageCode,
+        ?string $accessToken = null,
+        ?string $fromPhoneNumberId = null,
+        array $components = [],
+        string $messages = '',
+    ): array {
         $accessToken = $accessToken ?: (string) config('whatsapp.access_token');
         $fromPhoneNumberId = $fromPhoneNumberId ?: (string) config('whatsapp.from_phone_number_id');
 

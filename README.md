@@ -158,8 +158,8 @@ WhatsApp::sendTemplateMessage(
     string $to,                     // receiver number with country code, e.g. "919111111111"
     string $templateName,           // e.g. "hello_world"
     string $languageCode,           // e.g. "en_US"
-    string $accessToken = '',       // empty: uses WHATSAPP_ACCESS_TOKEN
-    string $fromPhoneNumberId = '', // empty: uses WHATSAPP_FROM_PHONE_NUMBER_ID
+    ?string $accessToken = null,       // null: uses WHATSAPP_ACCESS_TOKEN
+    ?string $fromPhoneNumberId = null, // null: uses WHATSAPP_FROM_PHONE_NUMBER_ID
     array $components = [],         // advanced: Meta template components
     string $messages = '',          // simple: text values split by the separator
 ): array;

@@ -8,8 +8,20 @@ use Illuminate\Support\Facades\Facade;
 use SevenSpan\WhatsApp\WhatsAppInterface;
 
 /**
- * @method static array sendTemplateMessage(string $to, string $templateName, string $languageCode, string $accessToken = '', string $fromPhoneNumberId = '', array $components = [], string $messages = '')
- * @method static array getPhoneNumbers(string $whatsAppBusinessAccountId = '', string $accessToken = '')
+ * @method static array sendTemplateMessage(
+ *     string $to,
+ *     string $templateName,
+ *     string $languageCode,
+ *     ?string $accessToken = null,
+ *     ?string $fromPhoneNumberId = null,
+ *     array $components = [],
+ *     string $messages = '',
+ * )
+ *
+ * @method static array getPhoneNumbers(
+ *     string $whatsAppBusinessAccountId = '',
+ *     string $accessToken = '',
+ * )
  *
  * @see \SevenSpan\WhatsApp\WhatsApp
  */

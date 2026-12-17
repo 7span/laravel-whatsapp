@@ -2,7 +2,7 @@
 
 All notable changes to `sevenspan/laravel-whatsapp` will be documented in this file.
 
-## v2.0.0 - 2026-12-16
+## v2.0.0 - 2026-12-17
 
 ### Changed
 - Requires PHP 8.4+ and Laravel 13.
