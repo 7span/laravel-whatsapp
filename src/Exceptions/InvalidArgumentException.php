@@ -9,14 +9,8 @@ use Illuminate\Http\JsonResponse;
 
 class InvalidArgumentException extends Exception
 {
-    public function __construct(string $message, int $code = 400)
-    {
-        $this->message = $message;
-        $this->code = $code;
-    }
-
     public function render(): JsonResponse
     {
-        return response()->json(['message' => $this->getMessage()], $this->getCode());
+        return response()->json(['message' => $this->getMessage()], $this->getCode() ?: 400);
     }
 }
