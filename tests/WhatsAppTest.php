@@ -5,7 +5,10 @@ use Illuminate\Support\Facades\Http;
 use SevenSpan\WhatsApp\Exceptions\CustomException;
 use SevenSpan\WhatsApp\Exceptions\InvalidArgumentException;
 use SevenSpan\WhatsApp\Facades\WhatsApp;
+use SevenSpan\WhatsApp\Tests\TestCase;
 use SevenSpan\WhatsApp\WhatsAppInterface;
+
+uses(TestCase::class);
 
 it('merges the config under the lowercase whatsapp key with v27.0', function () {
     expect(config('whatsapp.api_uri'))->toBe('https://graph.facebook.com/v27.0/')
