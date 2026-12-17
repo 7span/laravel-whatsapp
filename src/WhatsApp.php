@@ -1,146 +1,114 @@
 <?php
 
+declare(strict_types=1);
+
 namespace SevenSpan\WhatsApp;
 
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use SevenSpan\WhatsApp\Exceptions\CustomException;
 use SevenSpan\WhatsApp\Exceptions\InvalidArgumentException;
 
 class WhatsApp implements WhatsAppInterface
 {
-    /**
-     * @param string $to
-     *
-     * @param string $templateName
-     *
-     * @param string $languageCode
-     *
-     * @param string $accessToken
-     *
-     * @param string $fromPhoneNumberId
-     *
-     * @param array $components
-     *
-     * @param string $messages
-     *
-     * @return array|mixed
-     */
-    public function sendTemplateMessage(string $to, string $templateName, string $languageCode, string $accessToken = '', string $fromPhoneNumberId = '', array $components = [], string $messages = '')
-    {
-        if (empty($fromPhoneNumberId)) $fromPhoneNumberId = config('whatsApp.from_phone_number_id');
-        if (empty($accessToken)) $accessToken = config('whatsApp.access_token');
+    public function sendTemplateMessage(
+        string $to,
+        string $templateName,
+        string $languageCode,
+        ?string $accessToken = null,
+        ?string $fromPhoneNumberId = null,
+        array $components = [],
+        string $messages = '',
+    ): array {
+        $accessToken = $accessToken ?: (string) config('whatsapp.access_token');
+        $fromPhoneNumberId = $fromPhoneNumberId ?: (string) config('whatsapp.from_phone_number_id');
 
-        if (empty($accessToken)) {
+        if ($accessToken === '') {
             throw new CustomException('Access token not found.');
         }
 
-        if (empty($fromPhoneNumberId)) {
+        if ($fromPhoneNumberId === '') {
             throw new CustomException('From Phone Number Id not found.');
         }
 
-        $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $accessToken,
-        ])->post(config('whatsApp.api_uri') . $fromPhoneNumberId . '/messages', $this->createBody($to, $templateName, $languageCode, $components, $messages));
+        $response = $this->client($accessToken)->post(
+            "{$fromPhoneNumberId}/messages",
+            $this->createBody($to, $templateName, $languageCode, $components, $messages),
+        );
 
-        return $response->json();
+        return $this->handle($response);
     }
 
-    /**
-     * @param string $WhatsAppBusinessAccountId
-     *
-     * @param string $accessToken
-     *
-     * @return array|mixed
-     */
-    public function getPhoneNumbers(string $WhatsAppBusinessAccountId = '', string $accessToken = '')
+    public function getPhoneNumbers(string $whatsAppBusinessAccountId = '', string $accessToken = ''): array
     {
-        if (empty($WhatsAppBusinessAccountId)) $WhatsAppBusinessAccountId = config('whatsApp.whatsapp_business_account_id');
-        if (empty($accessToken)) $accessToken = config('whatsApp.access_token');
+        $whatsAppBusinessAccountId = $whatsAppBusinessAccountId ?: (string) config('whatsapp.whatsapp_business_account_id');
+        $accessToken = $accessToken ?: (string) config('whatsapp.access_token');
 
-        if (empty($accessToken)) {
+        if ($accessToken === '') {
             throw new CustomException('Access token not found.');
         }
 
-        if (empty($WhatsAppBusinessAccountId)) {
+        if ($whatsAppBusinessAccountId === '') {
             throw new CustomException('WhatsApp Business Account Id not found.');
         }
 
-        $response = Http::get(config('whatsApp.api_uri') . $WhatsAppBusinessAccountId . '/phone_numbers?access_token=' . $accessToken);
-        $error = !empty(json_decode($response->getBody())->error) ? json_decode($response->getBody())->error : '';
+        $response = $this->client($accessToken)->get("{$whatsAppBusinessAccountId}/phone_numbers");
 
-        if (!empty($error)) {
-            throw new InvalidArgumentException($error->message);
-        }
-
-        return $response->json();
+        return $this->handle($response);
     }
 
-    /**
-     * @param string $message
-     *
-     * @return array|mixed
-     */
-    private function formateParametersData($messages)
-    {
-        if (empty($messages)) {
-            return [];
-        }
-
-        $messages =  explode(config('whatsApp.separator'), $messages);
-        $parameters = [];
-        foreach ($messages as $message) {
-            array_push(
-                $parameters,
-                [
-                    'type' => 'text',
-                    'text' => $message
-                ]
-            );
-        }
-        return $parameters;
-    }
-
-    /**
-     *
-     * @param string $to
-     *
-     * @param string $templateName
-     *
-     * @param string $languageCode
-     *
-     * @param array $components
-     *
-     * @param string $messages
-     *
-     * @return array|mixed
-     */
-    public function createBody($to, $templateName, $languageCode, $components = [], $messages = '')
-    {
-        $body = [
+    public function createBody(
+        string $to,
+        string $templateName,
+        string $languageCode,
+        array $components = [],
+        string $messages = '',
+    ): array {
+        return [
             'messaging_product' => 'whatsapp',
             'to' => $to,
             'type' => 'template',
             'template' => [
-                'name' =>  $templateName,
-                'language' => [
-                    'code' => $languageCode,
+                'name' => $templateName,
+                'language' => ['code' => $languageCode],
+                'components' => $components ?: [
+                    ['type' => 'body', 'parameters' => $this->formatParameters($messages)],
                 ],
-                "components" => [],
             ],
         ];
+    }
 
-        if (!empty($components)) {
-            $body['template']['components'] = $components;
-        } else {
-            array_push(
-                $body['template']['components'],
-                [
-                    'type' => 'body',
-                    'parameters' =>  $this->formateParametersData($messages)
-                ]
+    private function client(string $accessToken): PendingRequest
+    {
+        return Http::baseUrl((string) config('whatsapp.api_uri'))
+            ->withToken($accessToken)
+            ->acceptJson();
+    }
+
+    private function handle(Response $response): array
+    {
+        if ($response->failed()) {
+            throw new InvalidArgumentException(
+                (string) $response->json('error.message', 'WhatsApp API request failed.'),
+                $response->status(),
             );
         }
 
-        return $body;
+        return $response->json() ?? [];
+    }
+
+    private function formatParameters(string $messages): array
+    {
+        if ($messages === '') {
+            return [];
+        }
+
+        $separator = (string) config('whatsapp.separator', '~') ?: '~';
+
+        return array_map(
+            fn (string $text): array => ['type' => 'text', 'text' => $text],
+            explode($separator, $messages),
+        );
     }
 }

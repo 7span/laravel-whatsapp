@@ -1,57 +1,57 @@
 <?php
 
 return [
-    /*
-    |--------------------------------------------------------------------------
-    | Whatsapp API URI
-    |--------------------------------------------------------------------------
-    |
-    | The Whatsapp Message API URI.
-    |
-    */
-
-    'api_uri' => env('WHATSAPP_API_URI', 'https://graph.facebook.com/v14.0/'),
 
     /*
     |--------------------------------------------------------------------------
-    | WHATSAPP BUSINESS ACCOUNT ID
+    | WhatsApp API URI
     |--------------------------------------------------------------------------
     |
-    | The Whatsapp business account id (waba_id).
+    | The Meta Graph API base URI, including the version.
     |
     */
+    'api_uri' => env('WHATSAPP_API_URI', 'https://graph.facebook.com/v27.0/'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | WhatsApp Business Account ID
+    |--------------------------------------------------------------------------
+    |
+    | Your WhatsApp Business Account ID (waba_id).
+    |
+    */
     'whatsapp_business_account_id' => env('WHATSAPP_BUSINESS_ACCOUNT_ID', ''),
 
     /*
     |--------------------------------------------------------------------------
-    | ACCESS TOKEN
+    | Access Token
     |--------------------------------------------------------------------------
     |
-    | The Whatsapp business account user access token.
+    | The WhatsApp Business account access token.
     |
     */
-    'access_token' => env('ACCESS_TOKEN', ''),
+    'access_token' => env('WHATSAPP_ACCESS_TOKEN', ''),
 
     /*
     |--------------------------------------------------------------------------
-    | SEPARATOR
+    | Separator
     |--------------------------------------------------------------------------
     |
-    | The Whatsapp separator is used for the separat your string message.
-    | For example: $message = 'Hello,123'; then set your .env file variable (SEPARATO=,).
+    | Splits a message string into template parameters.
+    | Example: with WHATSAPP_SEPARATOR=, the message 'Hello,123' becomes 2 parameters.
     |
     */
-    'separator' => env('SEPARATOR', '~'),
+    'separator' => env('WHATSAPP_SEPARATOR', '~'),
 
     /*
     |--------------------------------------------------------------------------
-    | FROM PHONE NUMBER ID
+    | From Phone Number ID
     |--------------------------------------------------------------------------
     |
-    | The Whatsapp register phome number Id.
+    | The ID of your registered WhatsApp phone number (not the number itself).
+    | Get it with WhatsApp::getPhoneNumbers().
     |
     */
-    'from_phone_number_id' => env('FROM_PHONE_NUMBER_ID', ''),
+    'from_phone_number_id' => env('WHATSAPP_FROM_PHONE_NUMBER_ID', ''),
 
 ];

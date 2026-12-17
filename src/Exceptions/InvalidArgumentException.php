@@ -1,26 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace SevenSpan\WhatsApp\Exceptions;
 
 use Exception;
+use Illuminate\Http\JsonResponse;
 
 class InvalidArgumentException extends Exception
 {
-    protected $message;
-    protected $code;
-
-    public function __construct($message, $code = 400)
+    public function render(): JsonResponse
     {
-        $this->message = $message;
-        $this->code = $code;
-    }
-    public function report()
-    {
-        return '';
-    }
-
-    public function render()
-    {
-        return response()->json(['message' => $this->message], $this->code);
+        return response()->json(['message' => $this->getMessage()], $this->getCode() ?: 400);
     }
 }
